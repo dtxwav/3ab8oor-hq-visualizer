@@ -35,10 +35,11 @@ JSON mirror: `GET /api/hq`.
 
 ## Product surface
 
-Tabbed app shell (default **Map**). No long-scroll document page.
+Tabbed app shell (default **Summary**). No long-scroll document page.
 
 | Tab | Role |
 | --- | --- |
+| **Summary** | Folder-organized vault overview — every note with a short gist |
 | **Map** | Full-viewport React Flow graph (nodes + wires) |
 | **Browse** | Folder / note tree — click to open a note |
 | **Search** | Full-text over live vault → open note |

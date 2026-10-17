@@ -82,10 +82,23 @@ function firstParagraph(markdown: string): string {
       (p) =>
         p &&
         !p.startsWith("#") &&
-        !p.startsWith("|" ) &&
+        !p.startsWith("|") &&
         !p.startsWith("**Status"),
     );
-  return para?.replace(/\n/g, " ").slice(0, 280) ?? "";
+  if (para) return para.replace(/\n/g, " ").slice(0, 280);
+  // Fallback: first useful line (lists, bold labels, etc.)
+  const line = withoutTitle
+    .split("\n")
+    .map((l) => l.trim())
+    .find(
+      (l) =>
+        l &&
+        !l.startsWith("#") &&
+        !l.startsWith("|") &&
+        !l.startsWith("---") &&
+        !l.startsWith("```"),
+    );
+  return line?.replace(/^[-*]\s+/, "").slice(0, 280) ?? "";
 }
 
 function extractSection(markdown: string, heading: string): string {
@@ -188,6 +201,11 @@ function loadVaultNotes(root: string, source: VaultNote["source"]): VaultNote[] 
       (typeof parsed.data.title === "string" && parsed.data.title) ||
       firstHeading(body) ||
       rel;
+    const fmSummary =
+      (typeof parsed.data.summary === "string" && parsed.data.summary.trim()) ||
+      (typeof parsed.data.description === "string" &&
+        parsed.data.description.trim()) ||
+      "";
     const tags = extractTags(raw);
     const links = extractNoteLinks(body);
     const areas = areasForNote({ path: rel, title, body, tags });
@@ -196,7 +214,7 @@ function loadVaultNotes(root: string, source: VaultNote["source"]): VaultNote[] 
       path: rel,
       title,
       body,
-      excerpt: firstParagraph(body),
+      excerpt: fmSummary || firstParagraph(body),
       primaryArea: primaryAreaFromPath(rel),
       areas,
       tags,

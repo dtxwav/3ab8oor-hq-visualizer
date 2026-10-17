@@ -2,9 +2,10 @@
 
 import { cn } from "@/lib/utils";
 
-export type NotesTab = "map" | "browse" | "search" | "agent";
+export type NotesTab = "summary" | "map" | "browse" | "search" | "agent";
 
 const TABS: { id: NotesTab; label: string }[] = [
+  { id: "summary", label: "Summary" },
   { id: "map", label: "Map" },
   { id: "browse", label: "Browse" },
   { id: "search", label: "Search" },
@@ -32,7 +33,7 @@ export function SectionNav({ active, onChange, className }: Props) {
             onClick={() => onChange(tab.id)}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "px-3 py-1.5 text-sm tracking-wide transition-colors",
+              "px-2 py-1.5 text-xs tracking-wide transition-colors sm:px-3 sm:text-sm",
               isActive
                 ? "border-b-2 border-[var(--hq-brass)] text-[var(--hq-cream)]"
                 : "border-b-2 border-transparent text-[var(--hq-muted)] hover:text-[var(--hq-cream)]",

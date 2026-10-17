@@ -4,12 +4,13 @@ import { useCallback, useState } from "react";
 import { MindMapCanvas } from "@/components/hq/mind-map-canvas";
 import { BrowsePanel } from "@/components/hq/browse-panel";
 import { SearchPanel } from "@/components/hq/search-panel";
+import { SummaryPanel } from "@/components/hq/summary-panel";
 import { AgentPanel } from "@/components/hq/agent-panel";
 import { SectionNav, type NotesTab } from "@/components/hq/section-nav";
 import type { HqSnapshot, LifeArea } from "@/lib/hq-types";
 
 export function HqShell({ snapshot }: { snapshot: HqSnapshot }) {
-  const [tab, setTab] = useState<NotesTab>("map");
+  const [tab, setTab] = useState<NotesTab>("summary");
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
 
   const openNote = useCallback((noteId: string) => {
@@ -57,6 +58,10 @@ export function HqShell({ snapshot }: { snapshot: HqSnapshot }) {
       </header>
 
       <main className="relative z-10 min-h-0 flex-1">
+        {tab === "summary" && (
+          <SummaryPanel snapshot={snapshot} onOpenNote={openNote} />
+        )}
+
         {tab === "map" && (
           <div className="relative h-full w-full">
             <MindMapCanvas
