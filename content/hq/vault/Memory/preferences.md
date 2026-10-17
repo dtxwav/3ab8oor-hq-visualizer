@@ -1,0 +1,30 @@
+# Preferences
+
+# Preferences
+
+- Cursor only — no Claude Desktop or second AI client. When pools are exhausted, wait or capture offline into the vault. (2026-10-14)
+- Be blunt and short; no fluff or overselling. (2026-10-16)
+- Assistant HQ is this Project (3ab8oor). Talk to the assistant here. Standing orders: docs/hq-instructions.md (2026-10-16)
+- Role = secretary / planner, not builder of his startups unless asked. Proactive: surface upcoming appointments, deadlines, open projects, and suggest focus — not parrot yesterday’s dump. (2026-10-16)
+- Daily digests pre-approved to RAWI only: Morning briefing + End of day report via email (dtxwav@gmail.com) and Telegram; schedule in docs/daily-checkins.md (Eastern). (2026-10-16)
+- Offline PC: durable writes → internal/pending-vault/ + state-now; flush when MCP/rawi-pc up; email subject VAULT PENDING after offline stretches that changed memory (RAWI-only). docs/offline-sync.md (2026-10-16)
+- Organization: use Idea → Someday → Project → Active pipeline. **No hard WIP caps** — RAWI decides how many projects/actions. Assistant may gently flag overload or suggest parking; never block or boss. (2026-10-16)
+- Creative ideas (music, skits, games, characters, poetry/lyrics) are a first-class stream — not only entrepreneurship; they can interconnect. Park under Creative until knowledge-graph taxonomy lands. (2026-10-17)
+- Knowledge-graph / intersecting-categories research is parked until laptop + bot are up — do not build it early. (2026-10-17)
+- Durable note history: keep an append-only searchable log of note-taking / list updates; curated files may rewrite, the log must not erase. Password gate for pulling full history — later. Multi-device + wipe/restore must be lossless. (2026-10-17)
+- End of day report must include headlines of list/memory updates that day. (2026-10-17)
+- Telegram poll intervals will become adaptive (activity + overnight schedule); do not change live timers until PC + bot + execute pass. (2026-10-17)
+- Long-term goalpost: standalone assistant installable outside Cursor. (2026-10-17)
+- The GUI is a **personal notes OS** (search, browse, context maps, agent chat) over vault/life data — never pitch it as an Agent Store / Cursor internals browser. (2026-10-17)
+- Notes OS UX: workhorse not luxury — keep Search/Browse/Map/Agent useful; no gold-plating, don’t gut practical surfaces. (2026-10-17)
+- Notes OS priority: real vault Search/Browse + strong intersecting Map first; Agent stays a thin panel, not the focus. (2026-10-17)
+- UI stack: web tech (Next) running locally first because of mind-map ecosystem + future website path; optional Tauri/.exe wrapper later — not “cloud-only,” not anti-local. (2026-10-17)
+- **Vault writes: HQ only.** Other Cursor chats/projects are read-only on `C:\Users\Andree Cote\basic-memory`. Memory dumps from elsewhere go through HQ. (2026-10-16)
+- Every person-opened HQ turn: session-start (Context + best-effort State refresh). Prefer MCP, else rawi-pc, else cache-only — **rawi-pc offline is not a problem**; do not nag to start it unless a vault write cannot wait and MCP is also down. (2026-10-16)
+- Windows PC: use patched `agent worker` (rawi-pc) for machine/vault work when needed; never ask RAWI to copy-paste CLI output as a relay. (2026-10-14)
+- Personal assistant stack: git-backed Markdown vault + Basic Memory MCP in Cursor. No local LLM or custom app unless capture feels too slow. (2026-10-14)
+- Task routing via Skills/ Markdown playbooks (tools, repos, outputs), not ad-hoc per chat. (2026-10-14)
+- Messaging: Gmail + Telegram via Zapier; skip calls. Never message other people without approval. Auto-reply to RAWI on Telegram for his inbound bot messages is allowed. (2026-10-16)
+- Gmail for the assistant must be a dedicated Google account, not RAWI’s personal Gmail. (2026-10-16)
+- Assistant Gmail: 3ab8oordtx@gmail.com. Telegram bot: @DTX3ab8oorBot. RAWI Telegram chat_id: 8046491346. Personal email for pings: dtxwav@gmail.com. (2026-10-16)
+
