@@ -102,6 +102,38 @@ export type GraphEdge = {
   label?: string;
 };
 
+export type CalendarTimedEvent = {
+  id: string;
+  title: string;
+  date: string;
+  start: string;
+  end: string;
+  noteId?: string;
+  kind?: "event" | "priority" | "deadline" | "chip";
+};
+
+export type CalendarDayChip = {
+  id: string;
+  title: string;
+  date: string;
+  noteId?: string;
+  kind?: "event" | "priority" | "deadline" | "chip";
+};
+
+export type CalendarConfig = {
+  timezone: string;
+  events: CalendarTimedEvent[];
+  dayChips: CalendarDayChip[];
+};
+
+export type PriorityQueueItem = {
+  id: string;
+  title: string;
+  detail?: string;
+  noteId?: string;
+  source: "now" | "project" | "someday" | "creative" | "config";
+};
+
 export type HqSnapshot = {
   loadedAt: string;
   sourceRoot: string;
@@ -126,6 +158,10 @@ export type HqSnapshot = {
     summary: string;
     body: string;
   } | null;
+  /** Editable timed/day overlay (content/hq or vault calendar-events.json) */
+  calendar: CalendarConfig;
+  /** Active priorities / projects for calendar sidebar — not invented events */
+  priorityQueue: PriorityQueueItem[];
   graph: {
     nodes: GraphNode[];
     edges: GraphEdge[];

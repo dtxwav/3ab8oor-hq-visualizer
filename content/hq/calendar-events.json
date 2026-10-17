@@ -1,0 +1,6 @@
+{
+  "timezone": "America/New_York",
+  "events": [],
+  "dayChips": [],
+  "_comment": "Editable calendar overlay. Add timed events ({ id, title, date: YYYY-MM-DD, start: HH:mm, end: HH:mm, noteId?, kind? }) or all-day dayChips ({ id, title, date, noteId?, kind? }). HQ can move items here without a UI redesign. Vault override: calendar-events.json at vault root."
+}

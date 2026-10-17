@@ -2,10 +2,17 @@
 
 import { cn } from "@/lib/utils";
 
-export type NotesTab = "summary" | "map" | "browse" | "search" | "agent";
+export type NotesTab =
+  | "summary"
+  | "calendar"
+  | "map"
+  | "browse"
+  | "search"
+  | "agent";
 
 const TABS: { id: NotesTab; label: string }[] = [
   { id: "summary", label: "Summary" },
+  { id: "calendar", label: "Calendar" },
   { id: "map", label: "Map" },
   { id: "browse", label: "Browse" },
   { id: "search", label: "Search" },

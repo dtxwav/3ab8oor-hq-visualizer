@@ -13,6 +13,12 @@ import type {
 } from "@/lib/hq-types";
 import { buildMindMapGraph } from "@/lib/mindmap-graph";
 import {
+  buildPriorityQueue,
+  emptyCalendarConfig,
+  normalizeCalendarConfig,
+} from "@/lib/calendar";
+import { CALENDAR_TIMEZONE } from "@/lib/work-schedule";
+import {
   AREA_META,
   areasForNote,
   extractNoteLinks,
@@ -161,7 +167,8 @@ function statusLine(markdown: string): string {
   return match?.[1]?.trim() ?? "Captured";
 }
 
-function resolveVaultRoot(): {
+/** Resolve live vault / mirror / seed root for reads and HQ chat writes. */
+export function resolveVaultRoot(): {
   root: string;
   live: boolean;
   mode: "vault" | "mirror" | "seed";
@@ -251,6 +258,23 @@ function buildBrowseAreas(notes: VaultNote[]): BrowseArea[] {
       };
     })
     .filter((a) => a.notes.length > 0);
+}
+
+function loadCalendarConfig(vaultRoot: string): ReturnType<typeof normalizeCalendarConfig> {
+  const candidates = [
+    join(/* turbopackIgnore: true */ vaultRoot, "calendar-events.json"),
+    join(/* turbopackIgnore: true */ CONTENT_HQ, "calendar-events.json"),
+  ];
+  for (const path of candidates) {
+    if (!existsSync(/* turbopackIgnore: true */ path)) continue;
+    try {
+      const raw = JSON.parse(readFileSync(/* turbopackIgnore: true */ path, "utf8"));
+      return normalizeCalendarConfig(raw);
+    } catch {
+      // try next
+    }
+  }
+  return emptyCalendarConfig(CALENDAR_TIMEZONE);
 }
 
 function loadPendingItems(contentRoot: string): VaultItem[] {
@@ -373,6 +397,20 @@ export function loadHqSnapshot(): HqSnapshot {
 
   const areas = buildBrowseAreas(notes);
 
+  const calendar = loadCalendarConfig(root);
+  sources.push({
+    key: "calendar",
+    label: `calendar events (${calendar.events.length + calendar.dayChips.length})`,
+    path: "calendar-events.json",
+    status:
+      calendar.events.length + calendar.dayChips.length > 0 ? "ok" : "empty",
+  });
+
+  const priorityQueue = buildPriorityQueue({
+    nowPriorities,
+    notes,
+  });
+
   const graph = buildMindMapGraph({
     notes,
     vaultItems,
@@ -401,6 +439,8 @@ export function loadHqSnapshot(): HqSnapshot {
     notesMarkdown,
     stateMarkdown,
     creativeThread,
+    calendar,
+    priorityQueue,
     graph,
     errors,
   };

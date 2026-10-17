@@ -24,6 +24,19 @@ await page.screenshot({ path: summaryPath, fullPage: false });
 const noteRows = await page.locator("main button").filter({ hasText: /.+/ }).count();
 console.log("SUMMARY note/section buttons", noteRows);
 
+await page.getByRole("button", { name: "Calendar", exact: true }).click();
+await page.waitForTimeout(700);
+await page.getByRole("tab", { name: "1 week" }).waitFor({ timeout: 10000 });
+const calWeekPath = path.join(OUT, "05-calendar-week.png");
+await page.screenshot({ path: calWeekPath, fullPage: false });
+console.log("CALENDAR week ok");
+
+await page.getByRole("tab", { name: "Month" }).click();
+await page.waitForTimeout(500);
+const calMonthPath = path.join(OUT, "05-calendar-month.png");
+await page.screenshot({ path: calMonthPath, fullPage: false });
+console.log("CALENDAR month ok");
+
 await page.getByRole("button", { name: "Map", exact: true }).click();
 await page.waitForSelector(".react-flow__node", { timeout: 20000 });
 await page.waitForTimeout(800);
@@ -54,7 +67,14 @@ await page.waitForTimeout(700);
 const searchPath = path.join(OUT, "03-search.png");
 await page.screenshot({ path: searchPath, fullPage: false });
 
-const files = ["01-map.png", "02-browse.png", "03-search.png", "04-summary.png"];
+const files = [
+  "01-map.png",
+  "02-browse.png",
+  "03-search.png",
+  "04-summary.png",
+  "05-calendar-week.png",
+  "05-calendar-month.png",
+];
 if (STORE) {
   for (const f of files) {
     fs.copyFileSync(path.join(OUT, f), path.join(STORE, f));
