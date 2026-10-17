@@ -1,0 +1,241 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-hq-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-hq-display);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Workshop ink + brass — avoid purple / cream-terracotta / broadsheet clichés */
+  --hq-ink: #0b1210;
+  --hq-panel: #14201c;
+  --hq-cream: #f3ebe0;
+  --hq-fog: #c9c0b0;
+  --hq-muted: #8f877a;
+  --hq-brass: #c9a45a;
+  --hq-brass-hot: #e0bc72;
+  --hq-line: rgba(243, 235, 224, 0.14);
+  --hq-warn: #d0895a;
+
+  --background: var(--hq-ink);
+  --foreground: var(--hq-cream);
+  --card: var(--hq-panel);
+  --card-foreground: var(--hq-cream);
+  --popover: var(--hq-panel);
+  --popover-foreground: var(--hq-cream);
+  --primary: var(--hq-brass);
+  --primary-foreground: var(--hq-ink);
+  --secondary: #1c2a25;
+  --secondary-foreground: var(--hq-cream);
+  --muted: #1a2621;
+  --muted-foreground: var(--hq-muted);
+  --accent: #1f322b;
+  --accent-foreground: var(--hq-cream);
+  --destructive: oklch(0.65 0.18 40);
+  --border: var(--hq-line);
+  --input: var(--hq-line);
+  --ring: var(--hq-brass);
+  --chart-1: var(--hq-brass);
+  --chart-2: #7eb8a8;
+  --chart-3: #c17b5a;
+  --chart-4: #8aa4c8;
+  --chart-5: #c9a0b4;
+  --radius: 0.35rem;
+  --sidebar: var(--hq-panel);
+  --sidebar-foreground: var(--hq-cream);
+  --sidebar-primary: var(--hq-brass);
+  --sidebar-primary-foreground: var(--hq-ink);
+  --sidebar-accent: #1f322b;
+  --sidebar-accent-foreground: var(--hq-cream);
+  --sidebar-border: var(--hq-line);
+  --sidebar-ring: var(--hq-brass);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans scroll-smooth;
+  }
+}
+
+/* Atmospheric field */
+.hq-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 15% 10%, rgba(126, 184, 168, 0.12), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(201, 164, 90, 0.14), transparent 50%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(20, 40, 34, 0.95), transparent 60%),
+    linear-gradient(165deg, #0b1210 0%, #101a16 42%, #0d1512 100%);
+}
+
+.hq-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+
+.hq-hero-plane {
+  background:
+    linear-gradient(180deg, rgba(201, 164, 90, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 80% at 70% 40%, rgba(126, 184, 168, 0.1), transparent 70%);
+  mask-image: linear-gradient(180deg, black 40%, transparent 100%);
+  animation: hq-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes hq-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  to {
+    transform: translate3d(-2%, 1.5%, 0) scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes hq-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hq-fade-in {
+  animation: hq-fade-up 0.9s ease-out both;
+}
+
+.hq-fade-in-delay {
+  animation: hq-fade-up 0.9s ease-out 0.12s both;
+}
+
+.hq-fade-in-delay-2 {
+  animation: hq-fade-up 0.9s ease-out 0.24s both;
+}
+
+.hq-nav-link {
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.hq-edge {
+  stroke-dasharray: 4 6;
+  animation: hq-dash 8s linear infinite;
+}
+
+@keyframes hq-dash {
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+
+.hq-orbit {
+  animation: hq-spin 18s linear infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+@keyframes hq-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hq-node {
+  transition: r 0.6s ease, opacity 0.6s ease;
+}
+
+/* React Flow — workshop ink theme */
+.hq-react-flow {
+  --xy-background-color: transparent;
+  --xy-node-border-radius: 4px;
+  --xy-controls-button-background-color: var(--hq-panel);
+  --xy-controls-button-color: var(--hq-cream);
+  --xy-controls-button-border-color: var(--hq-line);
+  --xy-minimap-background-color: rgba(11, 18, 16, 0.9);
+}
+
+.hq-react-flow .react-flow__edge-path {
+  stroke: rgba(232, 220, 196, 0.35);
+}
+
+.hq-react-flow .react-flow__edge.animated path {
+  stroke: rgba(201, 164, 90, 0.55);
+}
+
+.hq-react-flow .react-flow__attribution {
+  display: none;
+}
+
+.hq-react-flow .react-flow__controls-button {
+  background: var(--hq-panel) !important;
+  border-bottom-color: var(--hq-line) !important;
+  fill: var(--hq-cream) !important;
+}
+
+.hq-react-flow .react-flow__controls-button:hover {
+  background: var(--hq-brass) !important;
+  fill: var(--hq-ink) !important;
+}
+
+/* Markmap SVG text */
+.hq-root svg text {
+  fill: var(--hq-cream);
+}
