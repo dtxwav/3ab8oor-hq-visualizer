@@ -104,16 +104,23 @@ function MindMapInner({ nodes: graphNodes, edges: graphEdges }: Props) {
               return "#c9a45a";
             case "shop":
             case "vault":
+            case "pending":
               return "#c17b5a";
             case "creative":
               return "#c9a0b4";
             case "startup":
             case "research":
+            case "projects":
               return "#8aa4c8";
             case "telegram":
+            case "inbox":
               return "#9a9a8c";
             case "now":
+            case "life":
               return "#7eb8a8";
+            case "memory":
+            case "skills":
+              return "#a8a090";
             default:
               return "#8f877a";
           }
@@ -127,7 +134,7 @@ function MindMapInner({ nodes: graphNodes, edges: graphEdges }: Props) {
           Mind map
         </p>
         <p className="mt-1 text-[11px] leading-snug text-[var(--hq-muted)]">
-          Pan · zoom · drag nodes · click a hub to jump
+          Multi-hub notes · intersect / link / shared wires · click to browse
         </p>
       </Panel>
     </ReactFlow>

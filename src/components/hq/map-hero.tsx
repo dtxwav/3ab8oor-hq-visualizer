@@ -44,8 +44,9 @@ export function MapHero({ snapshot }: Props) {
               3ab8oor
             </p>
             <p className="mt-2 max-w-xl text-sm text-[var(--hq-fog)] sm:text-base">
-              Personal notes — mind map of how Now, Shop, Creative, Startup, and
-              Research connect. Search, browse, and talk to the agent from here.
+              Personal notes — intersecting hubs (Shop, Creative, Someday, …).
+              One note can wire to multiple areas. Search and browse the same
+              vault.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -62,6 +63,13 @@ export function MapHero({ snapshot }: Props) {
           </div>
         </div>
         <DataStatusBar snapshot={snapshot} />
+        <p className="text-[11px] text-[var(--hq-muted)]">
+          Map wires:{" "}
+          <span className="text-[var(--hq-brass)]">intersect</span> = note in
+          multiple areas ·{" "}
+          <span className="text-[#7eb8a8]">now / link</span> = wikilinks ·{" "}
+          <span className="text-[#c9a0b4]">shared</span> = co-membership
+        </p>
       </div>
 
       <div className="relative z-10 mx-auto mb-6 h-[min(68vh,640px)] w-full max-w-6xl flex-1 overflow-hidden border border-[var(--hq-line)] bg-[var(--hq-ink)]/40 sm:mx-8 sm:mb-8 lg:mx-auto">
