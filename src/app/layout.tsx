@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export the metadata: Metadata = {
+export const metadata: Metadata = {
   title: "3ab8oor — personal notes",
   description:
     "Search, browse, mind-map, and talk to HQ — RAWI’s personal notes and life data UI.",
