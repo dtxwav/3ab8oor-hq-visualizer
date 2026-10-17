@@ -32,6 +32,43 @@ export type ResearchDoc = {
   summary: string;
 };
 
+/** Life-area hubs — a note can belong to several (intersecting categories). */
+export type LifeArea =
+  | "now"
+  | "shop"
+  | "creative"
+  | "startup"
+  | "projects"
+  | "life"
+  | "memory"
+  | "skills"
+  | "inbox"
+  | "research"
+  | "pending";
+
+export type VaultNote = {
+  /** Relative path inside vault, posix-normalized */
+  id: string;
+  path: string;
+  title: string;
+  body: string;
+  excerpt: string;
+  /** Primary browse folder */
+  primaryArea: LifeArea;
+  /** All hubs this note wires into (intersecting) */
+  areas: LifeArea[];
+  tags: string[];
+  links: string[];
+  source: "vault" | "pending" | "seed";
+};
+
+export type BrowseArea = {
+  id: LifeArea;
+  label: string;
+  description: string;
+  notes: VaultNote[];
+};
+
 /** Hub / leaf kinds for the React Flow mind map. */
 export type MindKind =
   | "hq"
@@ -43,7 +80,13 @@ export type MindKind =
   | "telegram"
   | "vault"
   | "todo"
-  | "now";
+  | "now"
+  | "life"
+  | "memory"
+  | "projects"
+  | "inbox"
+  | "skills"
+  | "pending";
 
 export type GraphNode = {
   id: string;
@@ -62,8 +105,12 @@ export type GraphEdge = {
 export type HqSnapshot = {
   loadedAt: string;
   sourceRoot: string;
-  usingLiveStore: boolean;
+  /** True when reading a live basic-memory (or VAULT_PATH) tree */
+  usingLiveVault: boolean;
+  dataMode: "vault" | "mirror" | "seed";
   sources: HqSourceFile[];
+  notes: VaultNote[];
+  areas: BrowseArea[];
   nowBody: string;
   nowPriorities: string[];
   nowOpenLoops: string[];

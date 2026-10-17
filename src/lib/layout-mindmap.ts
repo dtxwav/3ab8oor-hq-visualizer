@@ -19,9 +19,14 @@ function sizeFor(kind: GraphNode["kind"]): { w: number; h: number } {
     kind === "research" ||
     kind === "telegram" ||
     kind === "vault" ||
-    kind === "now"
+    kind === "now" ||
+    kind === "life" ||
+    kind === "memory" ||
+    kind === "projects" ||
+    kind === "inbox" ||
+    kind === "skills" ||
+    kind === "pending"
   ) {
-    // hubs are larger when id starts with hub-
     return { w: HUB_W, h: HUB_H };
   }
   return { w: NODE_W, h: NODE_H };
@@ -88,32 +93,42 @@ export function toFlowElements(graph: {
     };
   });
 
-  // Soft intersecting wires (Notion/markmap-style) — bezier, thin, low-contrast
-  const edges: Edge[] = graph.edges.map((edge, i) => ({
-    id: `e-${edge.from}-${edge.to}-${i}`,
-    source: edge.from,
-    target: edge.to,
-    label: edge.label,
-    type: "default",
-    animated: Boolean(edge.label),
-    style: {
-      stroke: edge.label
-        ? "rgba(201,164,90,0.45)"
-        : "rgba(232,220,196,0.28)",
-      strokeWidth: edge.label ? 1.75 : 1.25,
-    },
-    labelStyle: {
-      fill: "rgba(201,164,90,0.95)",
-      fontSize: 10,
-      fontFamily: "var(--font-hq-sans), Georgia, serif",
-    },
-    labelBgStyle: {
-      fill: "rgba(11,18,16,0.85)",
-      fillOpacity: 0.9,
-    },
-    labelBgPadding: [4, 6] as [number, number],
-    labelBgBorderRadius: 2,
-  }));
+  // Soft intersecting wires — multi-hub / wikilink / shared membership
+  const edges: Edge[] = graph.edges.map((edge, i) => {
+    const kind = edge.label ?? "";
+    const stroke =
+      kind === "intersect"
+        ? "rgba(201,164,90,0.55)"
+        : kind === "link" || kind === "now"
+          ? "rgba(126,184,168,0.55)"
+          : kind === "shared"
+            ? "rgba(201,160,180,0.45)"
+            : kind === "priority"
+              ? "rgba(201,164,90,0.4)"
+              : "rgba(232,220,196,0.28)";
+    const width =
+      kind === "intersect" || kind === "link" || kind === "now" ? 1.85 : 1.25;
+    return {
+      id: `e-${edge.from}-${edge.to}-${i}`,
+      source: edge.from,
+      target: edge.to,
+      label: edge.label,
+      type: "default",
+      animated: kind === "intersect" || kind === "link" || kind === "now",
+      style: { stroke, strokeWidth: width },
+      labelStyle: {
+        fill: "rgba(201,164,90,0.95)",
+        fontSize: 10,
+        fontFamily: "var(--font-hq-sans), Georgia, serif",
+      },
+      labelBgStyle: {
+        fill: "rgba(11,18,16,0.85)",
+        fillOpacity: 0.9,
+      },
+      labelBgPadding: [4, 6] as [number, number],
+      labelBgBorderRadius: 2,
+    };
+  });
 
   return { nodes, edges };
 }
