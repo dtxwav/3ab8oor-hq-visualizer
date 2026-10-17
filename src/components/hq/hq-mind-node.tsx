@@ -15,6 +15,12 @@ const KIND_ACCENT: Record<MindNodeData["kind"], string> = {
   telegram: "#9a9a8c",
   vault: "#c17b5a",
   todo: "rgba(243,235,224,0.55)",
+  life: "#7eb8a8",
+  memory: "#a8a090",
+  projects: "#8aa4c8",
+  inbox: "#9a9a8c",
+  skills: "#a8a090",
+  pending: "#c17b5a",
 };
 
 export function HqMindNode({ data, selected }: NodeProps) {
