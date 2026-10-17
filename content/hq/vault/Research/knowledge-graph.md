@@ -1,6 +1,6 @@
-# Knowledge graph / intersecting notes — research (deferred)
+# Knowledge graph / intersecting notes — research
 
-**Status:** Do **not** execute until `rawi-pc` is on and the bot/worker path is live. Capture only; research + vault layout later.
+**Status:** First Map cut live in HQ visualizer (2026-10-17) — multi-hub membership + wikilink/`shared` wires over vault notes. Deeper taxonomy research still open; this is the workhorse navigation slice, not a second graph product.
 
 ## What RAWI wants
 
