@@ -1,101 +1,91 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import matter from "gray-matter";
 import type {
+  BrowseArea,
   HqSnapshot,
   HqSourceFile,
+  LifeArea,
   ResearchDoc,
   ResearchTodo,
   VaultItem,
+  VaultNote,
 } from "@/lib/hq-types";
 import { buildMindMapGraph } from "@/lib/mindmap-graph";
+import {
+  AREA_META,
+  areasForNote,
+  extractNoteLinks,
+  extractTags,
+  primaryAreaFromPath,
+} from "@/lib/vault-areas";
 
 const CONTENT_HQ = join(process.cwd(), "content", "hq");
+const SNAPSHOT_VAULT = join(CONTENT_HQ, "vault");
 
-const LIVE_STORE_CANDIDATES = [
-  process.env.HQ_STORE_PATH,
-  "/cursor/stores/self",
+const LIVE_VAULT_CANDIDATES = [
+  process.env.VAULT_PATH,
+  process.env.HQ_VAULT_PATH,
+  process.platform === "win32"
+    ? join(process.env.USERPROFILE || "C:\\Users\\Andree Cote", "basic-memory")
+    : null,
+  join(process.cwd(), ".vault"),
+  "/cursor/stores/self/internal/vault-mirror",
 ].filter(Boolean) as string[];
 
-type PathMap = {
-  notes: string;
-  stateNow: string;
-  queue: string;
-  itemsDir: string;
-  knowledge: string;
-  durability: string;
-  telegram: string;
-};
-
-function livePaths(): PathMap {
-  return {
-    notes: "notes.md",
-    stateNow: "docs/state-now.md",
-    queue: "internal/pending-vault/QUEUE.md",
-    itemsDir: "internal/pending-vault/items",
-    knowledge: "docs/knowledge-graph-research.md",
-    durability: "docs/durability-and-recovery.md",
-    telegram: "docs/telegram-adaptive-poll.md",
-  };
+function looksLikeVault(root: string): boolean {
+  return (
+    existsSync(/* turbopackIgnore: true */ join(root, "State")) ||
+    existsSync(/* turbopackIgnore: true */ join(root, "Projects")) ||
+    existsSync(/* turbopackIgnore: true */ join(root, "Creative")) ||
+    existsSync(/* turbopackIgnore: true */ join(root, "Daily"))
+  );
 }
 
-function snapshotPaths(): PathMap {
-  return {
-    notes: "notes.md",
-    stateNow: "state-now.md",
-    queue: "pending-vault/QUEUE.md",
-    itemsDir: "pending-vault/items",
-    knowledge: "knowledge-graph-research.md",
-    durability: "durability-and-recovery.md",
-    telegram: "telegram-adaptive-poll.md",
-  };
-}
-
-function resolveRoots(): { root: string; live: boolean; paths: PathMap } {
-  for (const candidate of LIVE_STORE_CANDIDATES) {
-    const notesPath = join(/* turbopackIgnore: true */ candidate, "notes.md");
-    if (existsSync(/* turbopackIgnore: true */ notesPath)) {
-      return { root: candidate, live: true, paths: livePaths() };
+function walkMarkdown(dir: string, base: string, out: string[] = []): string[] {
+  if (!existsSync(/* turbopackIgnore: true */ dir)) return out;
+  let entries: string[];
+  try {
+    entries = readdirSync(/* turbopackIgnore: true */ dir);
+  } catch {
+    return out;
+  }
+  for (const name of entries) {
+    if (name.startsWith(".") || name === "node_modules") continue;
+    const full = join(/* turbopackIgnore: true */ dir, name);
+    let st;
+    try {
+      st = statSync(/* turbopackIgnore: true */ full);
+    } catch {
+      continue;
+    }
+    if (st.isDirectory()) walkMarkdown(full, base, out);
+    else if (name.endsWith(".md")) {
+      out.push(relative(base, full).split(sep).join("/"));
     }
   }
-  return { root: CONTENT_HQ, live: false, paths: snapshotPaths() };
+  return out;
 }
 
-function readText(
-  root: string,
-  rel: string,
-): { ok: true; text: string } | { ok: false; error: string } {
-  const full = join(/* turbopackIgnore: true */ root, rel);
-  if (!existsSync(/* turbopackIgnore: true */ full)) {
-    return { ok: false, error: `Missing file: ${rel}` };
-  }
-  try {
-    return {
-      ok: true,
-      text: readFileSync(/* turbopackIgnore: true */ full, "utf8"),
-    };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return { ok: false, error: message };
-  }
+function firstHeading(markdown: string): string {
+  const match = markdown.match(/^#\s+(.+)$/m);
+  return match?.[1]?.trim() ?? "Untitled";
 }
 
-function parseChecklist(sectionBody: string): ResearchTodo[] {
-  const lines = sectionBody.split("\n");
-  const todos: ResearchTodo[] = [];
-  for (const line of lines) {
-    const match = line.match(/^- \[( |x|X)\] (.+)$/);
-    if (!match) continue;
-    const done = match[1].toLowerCase() === "x";
-    const raw = match[2].trim();
-    const link = raw.match(/\[([^\]]+)\]\(([^)]+)\)/);
-    todos.push({
-      text: raw.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"),
-      done,
-      href: link?.[2],
-    });
-  }
-  return todos;
+function firstParagraph(markdown: string): string {
+  const withoutFm = markdown.replace(/^---[\s\S]*?---\s*/, "");
+  const withoutTitle = withoutFm.replace(/^#\s+.+\n+/, "");
+  const para = withoutTitle
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .find(
+      (p) =>
+        p &&
+        !p.startsWith("#") &&
+        !p.startsWith("|" ) &&
+        !p.startsWith("**Status"),
+    );
+  return para?.replace(/\n/g, " ").slice(0, 280) ?? "";
 }
 
 function extractSection(markdown: string, heading: string): string {
@@ -118,30 +108,22 @@ function parseNumberedOrBullets(section: string): string[] {
     .filter((line): line is string => Boolean(line));
 }
 
-function firstHeading(markdown: string): string {
-  const match = markdown.match(/^#\s+(.+)$/m);
-  return match?.[1]?.trim() ?? "Untitled";
-}
-
-function firstParagraph(markdown: string): string {
-  const withoutFm = markdown.replace(/^---[\s\S]*?---\s*/, "");
-  const withoutTitle = withoutFm.replace(/^#\s+.+\n+/, "");
-  const para = withoutTitle
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .find(
-      (p) =>
-        p &&
-        !p.startsWith("#") &&
-        !p.startsWith("|") &&
-        !p.startsWith("**Status"),
-    );
-  return para?.replace(/\n/g, " ").slice(0, 280) ?? "";
-}
-
-function statusLine(markdown: string): string {
-  const match = markdown.match(/\*\*Status:\*\*\s*(.+)/);
-  return match?.[1]?.trim() ?? "Captured";
+function parseChecklist(sectionBody: string): ResearchTodo[] {
+  const lines = sectionBody.split("\n");
+  const todos: ResearchTodo[] = [];
+  for (const line of lines) {
+    const match = line.match(/^- \[( |x|X)\] (.+)$/);
+    if (!match) continue;
+    const done = match[1].toLowerCase() === "x";
+    const raw = match[2].trim();
+    const link = raw.match(/\[([^\]]+)\]\(([^)]+)\)/);
+    todos.push({
+      text: raw.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"),
+      done,
+      href: link?.[2],
+    });
+  }
+  return todos;
 }
 
 function parseQueue(text: string): Omit<VaultItem, "title" | "excerpt">[] {
@@ -161,19 +143,116 @@ function parseQueue(text: string): Omit<VaultItem, "title" | "excerpt">[] {
   return rows;
 }
 
-function loadVaultItems(
-  root: string,
-  itemsDirRel: string,
-  queueText: string | null,
-): VaultItem[] {
-  if (!queueText) return [];
-  const rows = parseQueue(queueText);
-  return rows.map((row) => {
-    const itemPath = join(
-      /* turbopackIgnore: true */ root,
-      itemsDirRel,
-      row.file.replace(/^items\//, ""),
-    );
+function statusLine(markdown: string): string {
+  const match = markdown.match(/\*\*Status:\*\*\s*(.+)/);
+  return match?.[1]?.trim() ?? "Captured";
+}
+
+function resolveVaultRoot(): {
+  root: string;
+  live: boolean;
+  mode: "vault" | "mirror" | "seed";
+} {
+  for (const candidate of LIVE_VAULT_CANDIDATES) {
+    if (!looksLikeVault(candidate)) continue;
+    const mirror = candidate.includes("vault-mirror");
+    return {
+      root: candidate,
+      live: !mirror,
+      mode: mirror ? "mirror" : "vault",
+    };
+  }
+  if (
+    looksLikeVault(SNAPSHOT_VAULT) ||
+    walkMarkdown(SNAPSHOT_VAULT, SNAPSHOT_VAULT).length > 0
+  ) {
+    return { root: SNAPSHOT_VAULT, live: false, mode: "seed" };
+  }
+  return { root: SNAPSHOT_VAULT, live: false, mode: "seed" };
+}
+
+function loadVaultNotes(root: string, source: VaultNote["source"]): VaultNote[] {
+  const rels = walkMarkdown(root, root);
+  const notes: VaultNote[] = [];
+  for (const rel of rels) {
+    const full = join(/* turbopackIgnore: true */ root, rel);
+    let raw: string;
+    try {
+      raw = readFileSync(/* turbopackIgnore: true */ full, "utf8");
+    } catch {
+      continue;
+    }
+    const parsed = matter(raw);
+    const body = parsed.content.trim();
+    const title =
+      (typeof parsed.data.title === "string" && parsed.data.title) ||
+      firstHeading(body) ||
+      rel;
+    const tags = extractTags(raw);
+    const links = extractNoteLinks(body);
+    const areas = areasForNote({ path: rel, title, body, tags });
+    notes.push({
+      id: rel,
+      path: rel,
+      title,
+      body,
+      excerpt: firstParagraph(body),
+      primaryArea: primaryAreaFromPath(rel),
+      areas,
+      tags,
+      links,
+      source,
+    });
+  }
+  return notes;
+}
+
+function buildBrowseAreas(notes: VaultNote[]): BrowseArea[] {
+  const order: LifeArea[] = [
+    "now",
+    "shop",
+    "creative",
+    "startup",
+    "projects",
+    "life",
+    "memory",
+    "skills",
+    "inbox",
+    "research",
+    "pending",
+  ];
+  return order
+    .map((id) => {
+      const meta = AREA_META[id];
+      const areaNotes = notes.filter((n) => n.areas.includes(id));
+      return {
+        id,
+        label: meta.label,
+        description: meta.description,
+        notes: areaNotes,
+      };
+    })
+    .filter((a) => a.notes.length > 0);
+}
+
+function loadPendingItems(contentRoot: string): VaultItem[] {
+  const queuePath = join(/* turbopackIgnore: true */ contentRoot, "pending-vault", "QUEUE.md");
+  const itemsDir = join(/* turbopackIgnore: true */ contentRoot, "pending-vault", "items");
+  const flushedDir = join(/* turbopackIgnore: true */ contentRoot, "pending-vault", "flushed");
+  if (!existsSync(/* turbopackIgnore: true */ queuePath)) return [];
+  let queueText: string;
+  try {
+    queueText = readFileSync(/* turbopackIgnore: true */ queuePath, "utf8");
+  } catch {
+    return [];
+  }
+  return parseQueue(queueText).map((row) => {
+    const fileName = row.file.replace(/^(items|flushed)\//, "");
+    const itemPath = existsSync(
+      /* turbopackIgnore: true */ join(flushedDir, fileName),
+    )
+      ? join(/* turbopackIgnore: true */ flushedDir, fileName)
+      : join(/* turbopackIgnore: true */ itemsDir, fileName);
     let title = row.id;
     let excerpt = row.target;
     if (existsSync(/* turbopackIgnore: true */ itemPath)) {
@@ -190,171 +269,112 @@ function loadVaultItems(
   });
 }
 
-function buildResearchDocs(
-  docs: { slug: string; title: string; text: string | null }[],
-): ResearchDoc[] {
-  return docs
-    .filter((d): d is { slug: string; title: string; text: string } =>
-      Boolean(d.text),
-    )
-    .map((d) => ({
-      slug: d.slug,
-      title: d.title,
-      statusLine: statusLine(d.text),
-      summary: firstParagraph(d.text),
-    }));
-}
-
 export function loadHqSnapshot(): HqSnapshot {
-  const { root, live, paths } = resolveRoots();
+  const { root, live, mode } = resolveVaultRoot();
   const errors: string[] = [];
   const sources: HqSourceFile[] = [];
 
-  const read = (key: string, label: string, rel: string) => {
-    const result = readText(root, rel);
-    if (!result.ok) {
-      sources.push({
-        key,
-        label,
-        path: rel,
-        status: "missing",
-        error: result.error,
-      });
-      errors.push(result.error);
-      return null;
-    }
-    if (!result.text.trim()) {
-      sources.push({ key, label, path: rel, status: "empty" });
-      return "";
-    }
-    sources.push({ key, label, path: rel, status: "ok" });
-    return result.text;
-  };
+  const notes = loadVaultNotes(root, live ? "vault" : "seed");
+  sources.push({
+    key: "vault",
+    label: `vault notes (${notes.length})`,
+    path: root,
+    status: notes.length > 0 ? "ok" : "empty",
+  });
 
-  const notesText = read("notes", "notes.md", paths.notes);
-  const stateText = read("state-now", "state-now.md", paths.stateNow);
-  const queueText = read("queue", "pending vault QUEUE", paths.queue);
-  const knowledgeText = read(
-    "knowledge-graph",
-    "knowledge-graph-research.md",
-    paths.knowledge,
-  );
-  const durabilityText = read(
-    "durability",
-    "durability-and-recovery.md",
-    paths.durability,
-  );
-  const telegramText = read(
-    "telegram-poll",
-    "telegram-adaptive-poll.md",
-    paths.telegram,
-  );
-
-  let nowBody = "";
-  let nowPriorities: string[] = [];
-  let nowOpenLoops: string[] = [];
-  if (stateText) {
-    const parsed = matter(stateText);
-    nowBody = parsed.content.trim();
-    nowPriorities = parseNumberedOrBullets(
-      extractSection(nowBody, "Priorities"),
-    );
-    nowOpenLoops = parseNumberedOrBullets(
-      extractSection(nowBody, "Open loops"),
+  if (notes.length === 0) {
+    errors.push(
+      "No vault markdown found. Set VAULT_PATH to your basic-memory root, or run npm run sync.",
     );
   }
 
+  const stateNote =
+    notes.find((n) => n.path.toLowerCase() === "state/now.md") ?? null;
+  const stateMarkdown = stateNote?.body ?? "";
+  const nowPriorities = stateNote
+    ? parseNumberedOrBullets(extractSection(stateMarkdown, "Priorities"))
+    : [];
+  const nowOpenLoops = stateNote
+    ? parseNumberedOrBullets(extractSection(stateMarkdown, "Open loops"))
+    : [];
+
+  // HQ notes.md checklist (optional overlay)
   let researchTodos: ResearchTodo[] = [];
   let captureTodos: ResearchTodo[] = [];
   let doneTodos: ResearchTodo[] = [];
-  if (notesText) {
-    researchTodos = parseChecklist(
-      extractSection(notesText, "Research / build (when PC + bot up)"),
-    );
-    captureTodos = parseChecklist(extractSection(notesText, "Capture / ops"));
-    doneTodos = parseChecklist(extractSection(notesText, "Done"));
+  let notesMarkdown = "";
+  const notesOverlay = join(/* turbopackIgnore: true */ CONTENT_HQ, "notes.md");
+  if (existsSync(/* turbopackIgnore: true */ notesOverlay)) {
+    try {
+      notesMarkdown = readFileSync(/* turbopackIgnore: true */ notesOverlay, "utf8");
+      researchTodos = parseChecklist(
+        extractSection(notesMarkdown, "Research / build (when PC + bot up)"),
+      );
+      captureTodos = parseChecklist(extractSection(notesMarkdown, "Capture / ops"));
+      doneTodos = parseChecklist(extractSection(notesMarkdown, "Done"));
+      sources.push({
+        key: "notes-overlay",
+        label: "notes.md (HQ board)",
+        path: "notes.md",
+        status: "ok",
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      errors.push(message);
+    }
   }
 
-  const vaultItems = loadVaultItems(root, paths.itemsDir, queueText);
+  const vaultItems = loadPendingItems(CONTENT_HQ);
+  sources.push({
+    key: "pending",
+    label: `pending vault (${vaultItems.length})`,
+    path: "pending-vault",
+    status: vaultItems.length > 0 ? "ok" : "empty",
+  });
 
-  const itemsAbs = join(/* turbopackIgnore: true */ root, paths.itemsDir);
-  if (existsSync(/* turbopackIgnore: true */ itemsAbs)) {
-    const count = readdirSync(/* turbopackIgnore: true */ itemsAbs).filter(
-      (f) => f.endsWith(".md"),
-    ).length;
-    sources.push({
-      key: "vault-items",
-      label: `pending vault items (${count})`,
-      path: paths.itemsDir,
-      status: count > 0 ? "ok" : "empty",
-    });
-  } else {
-    sources.push({
-      key: "vault-items",
-      label: "pending vault items",
-      path: paths.itemsDir,
-      status: "missing",
-      error: `Missing directory: ${paths.itemsDir}`,
-    });
-  }
+  // Research docs from vault Research/ folder
+  const researchDocs: ResearchDoc[] = notes
+    .filter((n) => n.primaryArea === "research")
+    .map((n) => ({
+      slug: n.id.replace(/\.md$/i, "").replace(/\//g, "-"),
+      title: n.title,
+      statusLine: statusLine(n.body),
+      summary: n.excerpt,
+    }));
 
-  const researchDocs = buildResearchDocs([
-    {
-      slug: "knowledge-graph",
-      title: "Knowledge graph / intersecting notes",
-      text: knowledgeText,
-    },
-    {
-      slug: "durability",
-      title: "Durability & recovery",
-      text: durabilityText,
-    },
-    {
-      slug: "telegram-poll",
-      title: "Adaptive Telegram poll",
-      text: telegramText,
-    },
-  ]);
+  const creativeNote =
+    notes.find((n) => n.primaryArea === "creative") ??
+    notes.find((n) => n.areas.includes("creative")) ??
+    null;
 
-  const creativeItem =
-    vaultItems.find(
-      (item) =>
-        item.target.toLowerCase().includes("creative") ||
-        item.title.toLowerCase().includes("skit") ||
-        item.title.toLowerCase().includes("instagram"),
-    ) ?? null;
-
-  const creativeThread = creativeItem
+  const creativeThread = creativeNote
     ? {
-        title: creativeItem.title,
-        summary: creativeItem.excerpt,
-        body: (() => {
-          const rel = join(
-            /* turbopackIgnore: true */ paths.itemsDir,
-            creativeItem.file.replace(/^items\//, ""),
-          );
-          const result = readText(root, rel);
-          if (!result.ok) return creativeItem.excerpt;
-          return matter(result.text).content.trim();
-        })(),
+        title: creativeNote.title,
+        summary: creativeNote.excerpt,
+        body: creativeNote.body,
       }
     : null;
 
+  const areas = buildBrowseAreas(notes);
+
   const graph = buildMindMapGraph({
+    notes,
     vaultItems,
     researchDocs,
     researchTodos,
     captureTodos,
     nowPriorities,
-    creativeTitle: creativeThread?.title ?? null,
   });
 
   return {
     loadedAt: new Date().toISOString(),
     sourceRoot: root,
-    usingLiveStore: live,
+    usingLiveVault: live,
+    dataMode: mode,
     sources,
-    nowBody,
+    notes,
+    areas,
+    nowBody: stateMarkdown,
     nowPriorities,
     nowOpenLoops,
     researchTodos,
@@ -362,8 +382,8 @@ export function loadHqSnapshot(): HqSnapshot {
     doneTodos,
     vaultItems,
     researchDocs,
-    notesMarkdown: notesText ?? "",
-    stateMarkdown: stateText ? matter(stateText).content.trim() : "",
+    notesMarkdown,
+    stateMarkdown,
     creativeThread,
     graph,
     errors,
