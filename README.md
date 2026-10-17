@@ -9,10 +9,10 @@ Local UI for **personal notes and life data**: search, browse areas, context / m
 ```bash
 npm install
 npm run sync          # refresh vault markdown into content/hq/vault
-npm run dev           # http://0.0.0.0:43127
+npm run dev           # http://0.0.0.0:43129
 ```
 
-Open **[http://127.0.0.1:43127](http://127.0.0.1:43127)**.
+Open **[http://127.0.0.1:43129](http://127.0.0.1:43129)**. Auto-detects `C:\Users\Andree Cote\basic-memory` on this PC.
 
 ## Vault path
 
@@ -35,12 +35,14 @@ JSON mirror: `GET /api/hq`.
 
 ## Product surface
 
-| Surface | Role |
+Tabbed app shell (default **Map**). No long-scroll document page.
+
+| Tab | Role |
 | --- | --- |
-| **Search** | Full-text across vault notes |
-| **Browse** | Areas (Now, Shop, Creative, Someday, …) — notes can appear in multiple |
-| **Map** | React Flow mind map with intersecting hub wires |
-| **Agent** | Thin panel placeholder (not the focus) |
+| **Map** | Full-viewport React Flow graph (nodes + wires) |
+| **Browse** | Folder / note tree — click to open a note |
+| **Search** | Full-text over live vault → open note |
+| **Agent** | Thin panel placeholder only |
 
 ## Stack (mind map)
 

@@ -1,3 +1,10 @@
+---
+title: shop-boss-reminders
+type: note
+permalink: assistant/projects/shop-boss-reminders
+tags: [shop, job, reminders]
+---
+
 # Shop — reminders for boss (long-term while at this job)
 
 Voice dump 2026-10-17. Shop job (one of multiple jobs).

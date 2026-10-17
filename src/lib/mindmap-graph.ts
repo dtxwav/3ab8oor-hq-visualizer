@@ -25,7 +25,8 @@ function kindForArea(area: LifeArea): MindKind {
 }
 
 function noteNodeId(note: VaultNote): string {
-  return `note-${note.id.replace(/[^\w.-]+/g, "_")}`;
+  // React Flow uses CSS selectors for node ids — no dots/slashes.
+  return `note-${note.id.replace(/[^\w-]+/g, "_")}`;
 }
 
 /**

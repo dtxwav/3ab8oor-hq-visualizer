@@ -1,3 +1,10 @@
+---
+title: irl-instagram-skits
+type: note
+permalink: assistant/creative/irl-instagram-skits
+tags: [creative, skits, instagram]
+---
+
 # Creative — IRL Instagram reel skits (trend idea)
 
 Fun creative dump 2026-10-17. Lives in **Creative** (skits / content ideas). May later link to music, characters, or game ideas.

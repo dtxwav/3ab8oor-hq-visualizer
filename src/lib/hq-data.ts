@@ -283,9 +283,7 @@ export function loadHqSnapshot(): HqSnapshot {
   });
 
   if (notes.length === 0) {
-    errors.push(
-      "No vault markdown found. Set VAULT_PATH to your basic-memory root, or run npm run sync.",
-    );
+    errors.push("No vault markdown found at the resolved notes root.");
   }
 
   const stateNote =

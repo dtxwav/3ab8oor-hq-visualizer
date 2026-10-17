@@ -1,4 +1,3 @@
-<!-- synced from vault State/now.md after pending-vault flush 2026-10-17 -->
 ---
 title: now
 type: note
@@ -32,6 +31,3 @@ permalink: assistant/state/now
 - Source: C:\Users\Andree Cote\basic-memory\scripts\start-rawi-pc-worker.ps1
 - Desktop: C:\Users\Andree Cote\Desktop\start-rawi-pc-worker.ps1
 - Startup shortcut: C:\Users\Andree Cote\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\start-rawi-pc-worker.lnk
-
-## Pending vault
-- (empty — flushed 2026-10-17)

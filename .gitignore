@@ -23,6 +23,9 @@
 # misc
 .DS_Store
 *.pem
+/tmp-screens/
+/scripts/shot-debug*.mjs
+/scripts/test-layout.mjs
 
 # debug
 npm-debug.log*

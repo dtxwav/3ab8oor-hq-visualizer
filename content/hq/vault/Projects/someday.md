@@ -1,26 +1,20 @@
+---
+title: someday
+type: note
+permalink: assistant/projects/someday
+tags: [someday, ideas]
+---
+
 # Someday
 
-General ideas backlog — chronological. Promote to Projects when activated.
+Idea warehouse. Kept possibilities — not “do now.” Review in weekly/monthly; promote to Project or kill when RAWI wants.
+
+Format (one line per idea):
+
+```
+YYYY-MM-DD — title — one line
+```
 
 ## Ideas
-
-### AI notes app (voice + draw + media + org assistant)
-# Startup idea (general backlog — chronological)
-
-**2026-10-17 — AI notes app (voice + draw + media + org assistant)**  
-Note app that is also voice recorder, drawings, pictures/videos — excellent UX — underpinned by organizational AI that understands note context: (1) light mode = organize/remind across many notes with persistent memory; (2) assistant mode = strong categorization + mind-mapping (Notion-like splits). User-specific mental models / requirements. Capture order: keep ideas ordered by when conceived; separate **general idea list** vs **active projects**.
-
-**Continuation (voice 18):** Designed for chaotic minds — ideas arrive at different times; sometimes active, sometimes not, sometimes lazy. Must ask questions, stay patient, watch behavior, adapt per person — **not** thrash into a useless default mode just because the user got frustrated / gave negative feedback. Teach psychology if needed. Needs: good mind mapping + categorization; general context **plus** daily context (what we’re following through, what’s important vs not, what’s being forgotten) without judgment — e.g. entrepreneur with forgotten ideas → remind helpfully; cross-note gaps → notice what’s missing. “General intelligence” layer over notes + follow-through.
-
-
-### VST plugin build / reverse-engineering
-# Someday — VST plugin build / reverse-engineering
-
-**Type:** Idea (not active project yet) — park on general ideas / someday list.
-
-People are reverse-engineering VST plugins and building their own. RAWI wants this on the **ideas to work on** list.
-
-**References:** Instagram DMs (pull when reviewing — don’t invent titles here).
-
-**Next when activated:** skim those IG DMs, pick 1–2 reference plugs, decide build vs study vs clone-for-learning, then promote off Someday.
-
+- 2026-10-17 — AI notes app (voice + draw + media + org assistant) — Note app + voice recorder + drawings/pictures/videos with excellent UX; org AI with light mode (organize/remind, persistent memory) and assistant mode (categorize + mind-map); designed for chaotic minds — ask questions, stay patient, adapt per person, don’t thrash on negative feedback; general + daily context without judgment; keep capture order; separate general idea list vs active projects.
+- 2026-10-17 — VST plugin build / reverse-engineering — People reverse-engineer VSTs and build their own; park on ideas list; when activated: skim IG DMs for refs, pick 1–2 plugs, decide build vs study vs clone-for-learning, then promote off Someday.

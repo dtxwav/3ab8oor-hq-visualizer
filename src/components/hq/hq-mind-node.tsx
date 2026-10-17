@@ -70,24 +70,18 @@ export function HqMindNode({ data, selected }: NodeProps) {
   );
 
   return (
-    <>
+    <div className="h-full w-full">
       <Handle
         type="target"
         position={Position.Top}
         className="!h-2 !w-2 !border-0 !bg-[var(--hq-brass)]"
       />
-      {d.href ? (
-        <a href={d.href} className="block h-full w-full no-underline">
-          {inner}
-        </a>
-      ) : (
-        inner
-      )}
+      {inner}
       <Handle
         type="source"
         position={Position.Bottom}
         className="!h-2 !w-2 !border-0 !bg-[var(--hq-brass)]"
       />
-    </>
+    </div>
   );
 }

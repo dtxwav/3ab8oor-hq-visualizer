@@ -89,6 +89,8 @@ export function toFlowElements(graph: {
         href: node.href,
         isHub,
       },
+      width,
+      height,
       style: { width, height },
     };
   });
