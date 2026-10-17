@@ -17,6 +17,8 @@ type ThreadPayload = {
   root: string;
   live: boolean;
   exists: boolean;
+  waiting?: boolean;
+  pending?: { items?: unknown[] };
 };
 
 export function AgentPanel() {
@@ -30,12 +32,17 @@ export function AgentPanel() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [hqPending, setHqPending] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const applyPayload = useEffectEvent((data: ThreadPayload) => {
     setThread(data.thread);
     setMeta({ path: data.path, root: data.root, live: data.live });
+    setHqPending(
+      Boolean(data.waiting) ||
+        (Array.isArray(data.pending?.items) && data.pending.items.length > 0),
+    );
     setStatus("ready");
     setError(null);
   });
@@ -65,7 +72,7 @@ export function AgentPanel() {
     void loadThread(false);
     const id = window.setInterval(() => {
       void loadThread(true);
-    }, 4000);
+    }, 1500);
     return () => window.clearInterval(id);
   }, [loadThread]);
 
@@ -90,12 +97,19 @@ export function AgentPanel() {
         detail?: string;
         path?: string;
         root?: string;
+        waiting?: boolean;
+        pending?: { items?: unknown[] };
       };
       if (!res.ok || !data.thread) {
         throw new Error(data.detail || data.error || `HTTP ${res.status}`);
       }
       setDraft("");
       setThread(data.thread);
+      setHqPending(
+        Boolean(data.waiting) ||
+          (Array.isArray(data.pending?.items) &&
+            data.pending.items.length > 0),
+      );
       if (data.path && data.root) {
         setMeta((m) => ({
           path: data.path!,
@@ -112,10 +126,11 @@ export function AgentPanel() {
     }
   };
 
-  const waitingForHq =
-    thread &&
-    thread.messages.length > 0 &&
-    thread.messages[thread.messages.length - 1]?.role === "user";
+  const lastIsUser =
+    Boolean(thread) &&
+    thread!.messages.length > 0 &&
+    thread!.messages[thread!.messages.length - 1]?.role === "user";
+  const waitingForHq = lastIsUser || hqPending;
 
   return (
     <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col">
@@ -179,7 +194,9 @@ export function AgentPanel() {
         )}
 
         {waitingForHq && (
-          <p className="mt-2 text-xs text-[var(--hq-muted)]">Waiting for HQ…</p>
+          <p className="mt-2 text-xs text-[var(--hq-muted)]">
+            {lastIsUser ? "Waiting for HQ…" : "HQ processing…"}
+          </p>
         )}
 
         {error && thread && (

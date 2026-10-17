@@ -9,6 +9,7 @@
     "prebuild": "node scripts/sync-hq-data.mjs",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0 --port 43129",
+    "hq:reply": "node scripts/hq-chat-reply.mjs",
     "lint": "eslint"
   },
   "dependencies": {

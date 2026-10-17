@@ -1,18 +1,26 @@
 import { connection } from "next/server";
 import { NextResponse } from "next/server";
-import { appendMessage, loadThread } from "@/lib/hq-chat";
+import {
+  appendMessage,
+  appendUserWithAck,
+  loadPending,
+  loadThread,
+} from "@/lib/hq-chat";
 
 /** GET — current HQ chat thread (vault-backed). */
 export async function GET() {
   await connection();
   try {
     const { thread, path, root, live, exists } = loadThread();
+    const pending = loadPending();
     return NextResponse.json({
       thread,
       path,
       root,
       live,
       exists,
+      pending,
+      waiting: pending.items.length > 0,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -23,18 +31,41 @@ export async function GET() {
   }
 }
 
-/** POST — append a user message from the Notes OS Agent tab. */
+/**
+ * POST — append a user message from the Notes OS Agent tab.
+ * Also writes an immediate HQ ack so the UI is never stuck on a spinner,
+ * and records the message in hq-chat/pending.json for the HQ worker.
+ */
 export async function POST(request: Request) {
   await connection();
   try {
     const body = (await request.json()) as { content?: unknown; role?: unknown };
     const content = typeof body.content === "string" ? body.content : "";
-    const role = body.role === "system" ? "system" : "user";
-    const { thread, message, path, root } = appendMessage(role, content);
-    return NextResponse.json({ thread, message, path, root });
+    if (body.role === "system") {
+      const { thread, message, path, root } = appendMessage("system", content);
+      return NextResponse.json({
+        thread,
+        message,
+        path,
+        root,
+        pending: loadPending(),
+      });
+    }
+    const { thread, message, ack, path, root, pending } =
+      appendUserWithAck(content);
+    return NextResponse.json({
+      thread,
+      message,
+      ack,
+      path,
+      root,
+      pending,
+      waiting: pending.items.length > 0,
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    const status = message.includes("empty") || message.includes("too long") ? 400 : 500;
+    const status =
+      message.includes("empty") || message.includes("too long") ? 400 : 500;
     return NextResponse.json(
       { error: "Failed to append message", detail: message },
       { status },

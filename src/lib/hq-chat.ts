@@ -2,6 +2,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -12,12 +13,28 @@ export type { ChatMessage, ChatRole, ChatThread };
 
 const THREAD_REL = "hq-chat/thread.json";
 const LOG_REL = "hq-chat/thread.md";
+const PENDING_REL = "hq-chat/pending.json";
+
+export const HQ_ACK_TEXT = "HQ got it — processing…";
+
+export type PendingItem = {
+  userMessageId: string;
+  content: string;
+  createdAt: string;
+};
+
+export type PendingQueue = {
+  version: 1;
+  updatedAt: string;
+  items: PendingItem[];
+};
 
 export function chatPaths(vaultRoot?: string): {
   root: string;
   live: boolean;
   threadPath: string;
   logPath: string;
+  pendingPath: string;
   dir: string;
 } {
   const resolved = vaultRoot
@@ -30,6 +47,7 @@ export function chatPaths(vaultRoot?: string): {
     dir,
     threadPath: join(/* turbopackIgnore: true */ resolved.root, THREAD_REL),
     logPath: join(/* turbopackIgnore: true */ resolved.root, LOG_REL),
+    pendingPath: join(/* turbopackIgnore: true */ resolved.root, PENDING_REL),
   };
 }
 
@@ -121,6 +139,128 @@ export function appendMessage(
   );
 
   return { thread, message, path: threadPath, root };
+}
+
+/** Immediate ack so the Agent UI is not stuck on “Waiting for HQ…”. */
+export function appendUserWithAck(
+  content: string,
+  vaultRoot?: string,
+): {
+  thread: ChatThread;
+  message: ChatMessage;
+  ack: ChatMessage;
+  path: string;
+  root: string;
+  pending: PendingQueue;
+} {
+  const { thread, message, path, root } = appendMessage(
+    "user",
+    content,
+    vaultRoot,
+  );
+  const pending = enqueuePending(
+    {
+      userMessageId: message.id,
+      content: message.content,
+      createdAt: message.createdAt,
+    },
+    vaultRoot,
+  );
+  const { thread: withAck, message: ack } = appendMessage(
+    "assistant",
+    HQ_ACK_TEXT,
+    vaultRoot,
+  );
+  return { thread: withAck, message, ack, path, root, pending };
+}
+
+export function loadPending(vaultRoot?: string): PendingQueue {
+  const { pendingPath } = chatPaths(vaultRoot);
+  if (!existsSync(/* turbopackIgnore: true */ pendingPath)) {
+    return emptyPending();
+  }
+  try {
+    const raw = JSON.parse(
+      readFileSync(/* turbopackIgnore: true */ pendingPath, "utf8"),
+    );
+    return normalizePending(raw);
+  } catch {
+    return emptyPending();
+  }
+}
+
+export function enqueuePending(
+  item: PendingItem,
+  vaultRoot?: string,
+): PendingQueue {
+  const { pendingPath, dir } = chatPaths(vaultRoot);
+  const queue = loadPending(vaultRoot);
+  if (!queue.items.some((i) => i.userMessageId === item.userMessageId)) {
+    queue.items.push(item);
+  }
+  queue.updatedAt = new Date().toISOString();
+  if (!existsSync(/* turbopackIgnore: true */ dir)) {
+    mkdirSync(/* turbopackIgnore: true */ dir, { recursive: true });
+  }
+  writeFileSync(
+    /* turbopackIgnore: true */ pendingPath,
+    `${JSON.stringify(queue, null, 2)}\n`,
+    "utf8",
+  );
+  return queue;
+}
+
+/** Clear pending after a real HQ reply (not the auto-ack). */
+export function clearPending(vaultRoot?: string): PendingQueue {
+  const { pendingPath } = chatPaths(vaultRoot);
+  const empty = emptyPending();
+  if (existsSync(/* turbopackIgnore: true */ pendingPath)) {
+    try {
+      unlinkSync(/* turbopackIgnore: true */ pendingPath);
+    } catch {
+      writeFileSync(
+        /* turbopackIgnore: true */ pendingPath,
+        `${JSON.stringify(empty, null, 2)}\n`,
+        "utf8",
+      );
+    }
+  }
+  return empty;
+}
+
+function emptyPending(): PendingQueue {
+  return { version: 1, updatedAt: new Date().toISOString(), items: [] };
+}
+
+function normalizePending(raw: unknown): PendingQueue {
+  const base = emptyPending();
+  if (!raw || typeof raw !== "object") return base;
+  const obj = raw as Record<string, unknown>;
+  const items: PendingItem[] = [];
+  if (Array.isArray(obj.items)) {
+    for (const item of obj.items) {
+      if (!item || typeof item !== "object") continue;
+      const o = item as Record<string, unknown>;
+      const userMessageId =
+        typeof o.userMessageId === "string" ? o.userMessageId : "";
+      const content = typeof o.content === "string" ? o.content.trim() : "";
+      const createdAt =
+        typeof o.createdAt === "string" && o.createdAt
+          ? o.createdAt
+          : new Date().toISOString();
+      if (userMessageId && content) {
+        items.push({ userMessageId, content, createdAt });
+      }
+    }
+  }
+  return {
+    version: 1,
+    updatedAt:
+      typeof obj.updatedAt === "string" && obj.updatedAt
+        ? obj.updatedAt
+        : base.updatedAt,
+    items,
+  };
 }
 
 function normalizeThread(raw: unknown): ChatThread {
