@@ -1,46 +1,55 @@
 # 3ab8oor — personal notes
 
-Local UI for **personal notes and life data**: search, browse areas, context / mind maps, and talk to the HQ agent. Web-first Next.js — same app on `localhost` and later as a website.
+Local UI for **personal notes and life data**: search, browse areas, context / mind maps. Web-first Next.js — same app on `localhost` and later as a website.
+
+**Not** an Agent Store browser. Agent tab is a thin slot only.
 
 ## Run locally
 
 ```bash
 npm install
-npm run sync          # refresh local note snapshots into content/hq
+npm run sync          # refresh vault markdown into content/hq/vault
 npm run dev           # http://0.0.0.0:43127
 ```
 
 Open **[http://127.0.0.1:43127](http://127.0.0.1:43127)**.
 
+## Vault path
+
+Primary data is the **basic-memory** Markdown vault:
+
+| Priority | Path |
+| --- | --- |
+| 1 | `VAULT_PATH` or `HQ_VAULT_PATH` env |
+| 2 | Windows default `C:\Users\Andree Cote\basic-memory` (when on that PC) |
+| 3 | Project `internal/vault-mirror/` (cloud export / post-flush mirror) |
+| 4 | Seeded `content/hq/vault/` snapshot |
+
+```bash
+# On rawi-pc / anywhere the vault is mounted:
+VAULT_PATH="C:\Users\Andree Cote\basic-memory" npm run sync
+npm run dev
+```
+
+JSON mirror: `GET /api/hq`.
+
 ## Product surface
 
 | Surface | Role |
 | --- | --- |
-| **Search** | Find across notes / vault |
-| **Browse** | Areas: Now, Shop, Creative, Startup, Research, Life |
-| **Map** | Interactive React Flow mind map of note relationships |
-| **Agent** | Talk to HQ (stub panel in v0) |
+| **Search** | Full-text across vault notes |
+| **Browse** | Areas (Now, Shop, Creative, Someday, …) — notes can appear in multiple |
+| **Map** | React Flow mind map with intersecting hub wires |
+| **Agent** | Thin panel placeholder (not the focus) |
 
 ## Stack (mind map)
 
 | Piece | Role |
 | --- | --- |
-| **@xyflow/react** (React Flow) | Primary interactive canvas — pan/zoom, hubs, wires |
+| **@xyflow/react** | Interactive canvas |
 | **@dagrejs/dagre** | Auto tree layout |
-| **markmap-lib + markmap-view** | Optional outline tab from Markdown |
+| **markmap** | Optional outline tab |
 | Next.js + Tailwind + shadcn/ui | App shell |
-
-Inspiration only (not embedded): Knogra, Dumbnote freeform graphs.
-
-## Data
-
-Notes sync from Markdown (PC vault target; temporary local snapshots under `content/hq` until the vault is live). Override with:
-
-```bash
-HQ_STORE_PATH=/path/to/notes npm run sync
-```
-
-JSON mirror: `GET /api/hq`.
 
 ## Repo
 
