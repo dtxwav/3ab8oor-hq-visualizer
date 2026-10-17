@@ -57,7 +57,10 @@ function walkMarkdown(dir: string, base: string, out: string[] = []): string[] {
     return out;
   }
   for (const name of entries) {
-    if (name.startsWith(".") || name === "node_modules") continue;
+    // hq-chat is a pipe log (JSON + md), not notes OS content
+    if (name.startsWith(".") || name === "node_modules" || name === "hq-chat") {
+      continue;
+    }
     const full = join(/* turbopackIgnore: true */ dir, name);
     let st;
     try {

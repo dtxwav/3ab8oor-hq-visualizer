@@ -91,7 +91,9 @@ function hasMarkdown(dir, depth = 0) {
 function walkMarkdown(dir, base = dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
-    if (name.startsWith(".") || name === "node_modules") continue;
+    if (name.startsWith(".") || name === "node_modules" || name === "hq-chat") {
+      continue;
+    }
     const full = join(dir, name);
     let st;
     try {

@@ -67,6 +67,19 @@ await page.waitForTimeout(700);
 const searchPath = path.join(OUT, "03-search.png");
 await page.screenshot({ path: searchPath, fullPage: false });
 
+await page.getByRole("button", { name: "Agent", exact: true }).click();
+await page.waitForTimeout(800);
+await page.getByRole("heading", { name: "Agent" }).waitFor({ timeout: 15000 });
+const chatBox = page.locator("#hq-chat-input");
+if ((await chatBox.count()) > 0) {
+  await chatBox.fill("Sanity ping from Notes OS Agent tab — HQ chat pipe.");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.waitForTimeout(900);
+}
+const agentPath = path.join(OUT, "06-agent-hq-chat.png");
+await page.screenshot({ path: agentPath, fullPage: false });
+console.log("AGENT chat ok");
+
 const files = [
   "01-map.png",
   "02-browse.png",
@@ -74,6 +87,7 @@ const files = [
   "04-summary.png",
   "05-calendar-week.png",
   "05-calendar-month.png",
+  "06-agent-hq-chat.png",
 ];
 if (STORE) {
   for (const f of files) {
