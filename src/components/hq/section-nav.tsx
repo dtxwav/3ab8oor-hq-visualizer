@@ -42,7 +42,7 @@ export function SectionNav({ active, onChange, className }: Props) {
             className={cn(
               "px-2 py-1.5 text-xs tracking-wide transition-colors sm:px-3 sm:text-sm",
               isActive
-                ? "border-b-2 border-[var(--hq-brass)] text-[var(--hq-cream)]"
+                ? "border-b-2 border-[var(--brand-yellow)] text-[var(--hq-cream)]"
                 : "border-b-2 border-transparent text-[var(--hq-muted)] hover:text-[var(--hq-cream)]",
             )}
           >

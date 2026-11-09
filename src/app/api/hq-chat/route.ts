@@ -39,8 +39,16 @@ export async function GET() {
 export async function POST(request: Request) {
   await connection();
   try {
-    const body = (await request.json()) as { content?: unknown; role?: unknown };
+    const body = (await request.json()) as {
+      content?: unknown;
+      role?: unknown;
+      audioRel?: unknown;
+    };
     const content = typeof body.content === "string" ? body.content : "";
+    const audioRel =
+      typeof body.audioRel === "string" && body.audioRel.trim()
+        ? body.audioRel.trim()
+        : undefined;
     if (body.role === "system") {
       const { thread, message, path, root } = appendMessage("system", content);
       return NextResponse.json({
@@ -51,8 +59,11 @@ export async function POST(request: Request) {
         pending: loadPending(),
       });
     }
-    const { thread, message, ack, path, root, pending } =
-      appendUserWithAck(content);
+    const { thread, message, ack, path, root, pending } = appendUserWithAck(
+      content,
+      undefined,
+      audioRel ? { audioRel } : undefined,
+    );
     return NextResponse.json({
       thread,
       message,

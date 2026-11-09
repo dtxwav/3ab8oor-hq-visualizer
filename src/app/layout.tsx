@@ -21,9 +21,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "3ab8oor — personal notes",
+  title: "3ab8oor — عبقور",
   description:
     "Search, browse, mind-map, and talk to HQ — RAWI’s personal notes and life data UI.",
+  icons: {
+    icon: [{ url: "/favicon.png", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

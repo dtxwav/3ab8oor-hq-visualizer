@@ -48,16 +48,33 @@
 }
 
 :root {
-  /* Workshop ink + brass — avoid purple / cream-terracotta / broadsheet clichés */
-  --hq-ink: #0b1210;
-  --hq-panel: #14201c;
-  --hq-cream: #f3ebe0;
-  --hq-fog: #c9c0b0;
-  --hq-muted: #8f877a;
-  --hq-brass: #c9a45a;
-  --hq-brass-hot: #e0bc72;
-  --hq-line: rgba(243, 235, 224, 0.14);
-  --hq-warn: #d0895a;
+  /*
+   * Sampled from public/brand/3ab8oor-source.jpg + 3ab8oor-icon.jpg (sharp, 2026-10-17).
+   * body blue mid ≈ #2ca2d9 / #36a1d4 / icon #1389ca → primary #2689d2 (confirmed ballpark)
+   * sky mid ≈ #b0d7f0 · red ≈ #e61233 · yellow ≈ #f6d539 · white #fff · black ≈ #12170f
+   */
+  --brand-blue: #2689d2;
+  --brand-blue-deep: #1389ca;
+  --brand-blue-body: #36a1d4;
+  --brand-sky: #b0d7f0;
+  --brand-sky-bright: #c8e6f6;
+  --brand-red: #e61233;
+  --brand-yellow: #f6d539;
+  --brand-white: #ffffff;
+  --brand-black: #111111;
+
+  /* Shell aliases — brand color ways (overwrite prior workshop ink/brass) */
+  --hq-ink: #0c4a7a;
+  --hq-panel: #0e5a96;
+  --hq-cream: var(--brand-white);
+  --hq-fog: #d6eefb;
+  --hq-muted: #8fc4e8;
+  --hq-brass: var(--brand-yellow);
+  --hq-brass-hot: #ffe566;
+  --hq-line: rgba(255, 255, 255, 0.18);
+  --hq-warn: var(--brand-red);
+  --hq-sky: var(--brand-sky);
+  --hq-accent: var(--brand-blue);
 
   --background: var(--hq-ink);
   --foreground: var(--hq-cream);
@@ -65,32 +82,32 @@
   --card-foreground: var(--hq-cream);
   --popover: var(--hq-panel);
   --popover-foreground: var(--hq-cream);
-  --primary: var(--hq-brass);
-  --primary-foreground: var(--hq-ink);
-  --secondary: #1c2a25;
+  --primary: var(--brand-yellow);
+  --primary-foreground: var(--brand-black);
+  --secondary: #0a3d66;
   --secondary-foreground: var(--hq-cream);
-  --muted: #1a2621;
+  --muted: #0a3d66;
   --muted-foreground: var(--hq-muted);
-  --accent: #1f322b;
+  --accent: #1570b0;
   --accent-foreground: var(--hq-cream);
-  --destructive: oklch(0.65 0.18 40);
+  --destructive: var(--brand-red);
   --border: var(--hq-line);
   --input: var(--hq-line);
-  --ring: var(--hq-brass);
-  --chart-1: var(--hq-brass);
-  --chart-2: #7eb8a8;
-  --chart-3: #c17b5a;
-  --chart-4: #8aa4c8;
-  --chart-5: #c9a0b4;
+  --ring: var(--brand-yellow);
+  --chart-1: var(--brand-yellow);
+  --chart-2: var(--brand-sky);
+  --chart-3: var(--brand-red);
+  --chart-4: var(--brand-blue-body);
+  --chart-5: #7eb8a8;
   --radius: 0.35rem;
   --sidebar: var(--hq-panel);
   --sidebar-foreground: var(--hq-cream);
-  --sidebar-primary: var(--hq-brass);
-  --sidebar-primary-foreground: var(--hq-ink);
-  --sidebar-accent: #1f322b;
+  --sidebar-primary: var(--brand-yellow);
+  --sidebar-primary-foreground: var(--brand-black);
+  --sidebar-accent: #1570b0;
   --sidebar-accent-foreground: var(--hq-cream);
   --sidebar-border: var(--hq-line);
-  --sidebar-ring: var(--hq-brass);
+  --sidebar-ring: var(--brand-yellow);
 }
 
 @layer base {
@@ -105,17 +122,17 @@
   }
 }
 
-/* Atmospheric field */
+/* Atmospheric field — Doraemon sky wash from sampled blues */
 .hq-atmosphere {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 55% at 15% 10%, rgba(126, 184, 168, 0.12), transparent 55%),
-    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(201, 164, 90, 0.14), transparent 50%),
-    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(20, 40, 34, 0.95), transparent 60%),
-    linear-gradient(165deg, #0b1210 0%, #101a16 42%, #0d1512 100%);
+    radial-gradient(ellipse 80% 55% at 15% 10%, rgba(176, 215, 240, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 15%, rgba(54, 161, 212, 0.28), transparent 50%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(12, 74, 122, 0.95), transparent 60%),
+    linear-gradient(165deg, #0a3d66 0%, #0c4a7a 42%, #0e5a96 100%);
 }
 
 .hq-grain {
@@ -123,15 +140,15 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.07;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   mix-blend-mode: soft-light;
 }
 
 .hq-hero-plane {
   background:
-    linear-gradient(180deg, rgba(201, 164, 90, 0.08) 0%, transparent 55%),
-    radial-gradient(ellipse 60% 80% at 70% 40%, rgba(126, 184, 168, 0.1), transparent 70%);
+    linear-gradient(180deg, rgba(246, 213, 57, 0.1) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 80% at 70% 40%, rgba(176, 215, 240, 0.18), transparent 70%);
   mask-image: linear-gradient(180deg, black 40%, transparent 100%);
   animation: hq-drift 14s ease-in-out infinite alternate;
 }
@@ -201,22 +218,36 @@
   transition: r 0.6s ease, opacity 0.6s ease;
 }
 
-/* React Flow — workshop ink theme */
+@keyframes hq-pulse-rec {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(230, 18, 51, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(230, 18, 51, 0);
+  }
+}
+
+.hq-mic-recording {
+  animation: hq-pulse-rec 1.4s ease-in-out infinite;
+}
+
+/* React Flow — brand blue theme */
 .hq-react-flow {
   --xy-background-color: transparent;
   --xy-node-border-radius: 4px;
   --xy-controls-button-background-color: var(--hq-panel);
   --xy-controls-button-color: var(--hq-cream);
   --xy-controls-button-border-color: var(--hq-line);
-  --xy-minimap-background-color: rgba(11, 18, 16, 0.9);
+  --xy-minimap-background-color: rgba(12, 74, 122, 0.9);
 }
 
 .hq-react-flow .react-flow__edge-path {
-  stroke: rgba(232, 220, 196, 0.35);
+  stroke: rgba(214, 238, 251, 0.35);
 }
 
 .hq-react-flow .react-flow__edge.animated path {
-  stroke: rgba(201, 164, 90, 0.55);
+  stroke: rgba(246, 213, 57, 0.55);
 }
 
 .hq-react-flow .react-flow__attribution {
@@ -230,11 +261,23 @@
 }
 
 .hq-react-flow .react-flow__controls-button:hover {
-  background: var(--hq-brass) !important;
-  fill: var(--hq-ink) !important;
+  background: var(--brand-yellow) !important;
+  fill: var(--brand-black) !important;
 }
 
 /* Markmap SVG text */
 .hq-root svg text {
   fill: var(--hq-cream);
+}
+
+.hq-brand-strip {
+  position: absolute;
+  inset: 0;
+  background-image: url("/brand/3ab8oor-source.jpg");
+  background-size: cover;
+  background-position: center top;
+  opacity: 0.18;
+  filter: saturate(1.05);
+  mask-image: linear-gradient(90deg, transparent 0%, black 18%, black 82%, transparent 100%);
+  pointer-events: none;
 }

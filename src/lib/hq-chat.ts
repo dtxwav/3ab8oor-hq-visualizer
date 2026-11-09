@@ -14,6 +14,7 @@ export type { ChatMessage, ChatRole, ChatThread };
 const THREAD_REL = "hq-chat/thread.json";
 const LOG_REL = "hq-chat/thread.md";
 const PENDING_REL = "hq-chat/pending.json";
+const AUDIO_DIR_REL = "hq-chat/audio";
 
 export const HQ_ACK_TEXT = "HQ got it — processing…";
 
@@ -36,15 +37,21 @@ export function chatPaths(vaultRoot?: string): {
   logPath: string;
   pendingPath: string;
   dir: string;
+  audioDir: string;
 } {
   const resolved = vaultRoot
     ? { root: vaultRoot, live: true, mode: "vault" as const }
     : resolveVaultRoot();
   const dir = join(/* turbopackIgnore: true */ resolved.root, "hq-chat");
+  const audioDir = join(
+    /* turbopackIgnore: true */ resolved.root,
+    AUDIO_DIR_REL,
+  );
   return {
     root: resolved.root,
     live: resolved.live,
     dir,
+    audioDir,
     threadPath: join(/* turbopackIgnore: true */ resolved.root, THREAD_REL),
     logPath: join(/* turbopackIgnore: true */ resolved.root, LOG_REL),
     pendingPath: join(/* turbopackIgnore: true */ resolved.root, PENDING_REL),
@@ -92,6 +99,7 @@ export function appendMessage(
   role: ChatRole,
   content: string,
   vaultRoot?: string,
+  opts?: { audioRel?: string },
 ): { thread: ChatThread; message: ChatMessage; path: string; root: string } {
   const text = content.trim();
   if (!text) {
@@ -120,6 +128,7 @@ export function appendMessage(
     role,
     content: text,
     createdAt: new Date().toISOString(),
+    ...(opts?.audioRel ? { audioRel: opts.audioRel } : {}),
   };
   thread.messages.push(message);
   thread.updatedAt = message.createdAt;
@@ -141,10 +150,51 @@ export function appendMessage(
   return { thread, message, path: threadPath, root };
 }
 
+const AUDIO_MAX_BYTES = 8 * 1024 * 1024;
+const AUDIO_EXT_BY_MIME: Record<string, string> = {
+  "audio/webm": "webm",
+  "audio/webm;codecs=opus": "webm",
+  "audio/ogg": "ogg",
+  "audio/ogg;codecs=opus": "ogg",
+  "audio/mp4": "m4a",
+  "audio/mpeg": "mp3",
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+};
+
+/** Persist a voice blob under vault `hq-chat/audio/`. */
+export function saveChatAudio(
+  bytes: Buffer,
+  mimeType: string,
+  vaultRoot?: string,
+): { audioRel: string; audioPath: string; root: string } {
+  if (!bytes.length) {
+    throw new Error("Audio is empty");
+  }
+  if (bytes.length > AUDIO_MAX_BYTES) {
+    throw new Error("Audio too large (max 8MB)");
+  }
+  const mime = mimeType.split(";")[0]?.trim().toLowerCase() || "audio/webm";
+  const ext =
+    AUDIO_EXT_BY_MIME[mimeType.toLowerCase()] ||
+    AUDIO_EXT_BY_MIME[mime] ||
+    "webm";
+  const { root, audioDir } = chatPaths(vaultRoot);
+  if (!existsSync(/* turbopackIgnore: true */ audioDir)) {
+    mkdirSync(/* turbopackIgnore: true */ audioDir, { recursive: true });
+  }
+  const filename = `voice_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const audioPath = join(/* turbopackIgnore: true */ audioDir, filename);
+  writeFileSync(/* turbopackIgnore: true */ audioPath, bytes);
+  const audioRel = `${AUDIO_DIR_REL}/${filename}`.replace(/\\/g, "/");
+  return { audioRel, audioPath, root };
+}
+
 /** Immediate ack so the Agent UI is not stuck on “Waiting for HQ…”. */
 export function appendUserWithAck(
   content: string,
   vaultRoot?: string,
+  opts?: { audioRel?: string },
 ): {
   thread: ChatThread;
   message: ChatMessage;
@@ -157,6 +207,7 @@ export function appendUserWithAck(
     "user",
     content,
     vaultRoot,
+    opts,
   );
   const pending = enqueuePending(
     {
@@ -291,6 +342,10 @@ function normalizeMessage(raw: unknown): ChatMessage | null {
   if (role !== "user" && role !== "assistant" && role !== "system") return null;
   const content = typeof o.content === "string" ? o.content.trim() : "";
   if (!content) return null;
+  const audioRel =
+    typeof o.audioRel === "string" && o.audioRel.trim()
+      ? o.audioRel.trim()
+      : undefined;
   return {
     id: typeof o.id === "string" && o.id ? o.id : makeId(),
     role,
@@ -299,6 +354,7 @@ function normalizeMessage(raw: unknown): ChatMessage | null {
       typeof o.createdAt === "string" && o.createdAt
         ? o.createdAt
         : new Date().toISOString(),
+    ...(audioRel ? { audioRel } : {}),
   };
 }
 
@@ -321,6 +377,10 @@ function renderMarkdownLog(thread: ChatThread): string {
     lines.push(`## ${who} · ${m.createdAt}`);
     lines.push("");
     lines.push(m.content);
+    if (m.audioRel) {
+      lines.push("");
+      lines.push(`_Audio:_ \`${m.audioRel}\``);
+    }
     lines.push("");
   }
   return `${lines.join("\n")}\n`;
