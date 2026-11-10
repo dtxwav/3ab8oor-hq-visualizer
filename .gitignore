@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# vault/ is the live Markdown vault (junction target). Track it.
+# Do not ignore /vault

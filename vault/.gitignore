@@ -1,0 +1,6 @@
+﻿# OS / editor noise in vault Markdown tree
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*~

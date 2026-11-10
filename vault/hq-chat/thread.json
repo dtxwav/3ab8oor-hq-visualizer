@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-09T19:25:28.423Z",
+  "messages": [
+    {
+      "id": "msg_mvcqpbws_2q2wek",
+      "role": "user",
+      "content": "Sanity ping from Agent tab - Calendar + HQ chat ship check.",
+      "createdAt": "2026-10-17T18:38:28.492Z"
+    },
+    {
+      "id": "msg_mvcqpc7o_pzblww",
+      "role": "assistant",
+      "content": "HQ ack - thread is vault-backed under hq-chat/. Calendar + Agent chat are live.",
+      "createdAt": "2026-10-17T18:38:28.884Z"
+    },
+    {
+      "id": "msg_mvcqppi9_ovifia",
+      "role": "user",
+      "content": "Sanity ping from Notes OS Agent tab — HQ chat pipe.",
+      "createdAt": "2026-10-17T18:38:46.113Z"
+    },
+    {
+      "id": "msg_mvcqyv92_h5phav",
+      "role": "user",
+      "content": "tell me whats on the to do list for today",
+      "createdAt": "2026-10-17T18:45:53.462Z"
+    },
+    {
+      "id": "msg_mvcr3vw9_7rf001",
+      "role": "assistant",
+      "content": "HQ ack - Agent pipe is live. Vault thread under hq-chat/; replies via POST /api/hq-chat/reply.",
+      "createdAt": "2026-10-17T18:49:47.577Z"
+    },
+    {
+      "id": "msg_mvcr3w0s_kcldmj",
+      "role": "assistant",
+      "content": "Today (Sat Oct 17) - Active HQ work + your vault priorities:\n\n**HQ / Notes OS (Active now)**\n- Unblock Agent HQ chat replies (this thread) - in progress\n\n**From State/now priorities**\n1. Shop boss - URGENT: security-cam TV + remotes; cash-area TV privacy; price phones\n2. Shop personal - sandpaper, Yamaha guitar prep/price/post, gold toolset, extreme machine status\n3. Someday backlog - AI notes/voice/draw org-assistant + VST ideas\n4. Creative - IRL Instagram skit idea\n5. Keep rawi-pc worker available after reboot\n\nWork window today: Sat 12:00-17:00 Eastern.\nParked (not today unless you pull them up): Telegram voice inbound, durability/password gate, night sync, adaptive poll, vault origin backup.",
+      "createdAt": "2026-10-17T18:49:47.741Z"
+    },
+    {
+      "id": "msg_mvcr48oa_rah0dx",
+      "role": "user",
+      "content": "say hi",
+      "createdAt": "2026-10-17T18:50:04.138Z"
+    },
+    {
+      "id": "msg_mvcr48pq_3ezqu9",
+      "role": "assistant",
+      "content": "HQ got it — processing…",
+      "createdAt": "2026-10-17T18:50:04.190Z"
+    },
+    {
+      "id": "msg_mvcr49l7_x7d1c4",
+      "role": "user",
+      "content": "Round-trip check - confirm auto-ack clears waiting.",
+      "createdAt": "2026-10-17T18:50:05.323Z"
+    },
+    {
+      "id": "msg_mvcr49m2_424f68",
+      "role": "assistant",
+      "content": "HQ got it — processing…",
+      "createdAt": "2026-10-17T18:50:05.354Z"
+    },
+    {
+      "id": "msg_mvcr49qs_m21qrm",
+      "role": "assistant",
+      "content": "Confirmed - auto-ack landed; HQ reply path works end-to-end.",
+      "createdAt": "2026-10-17T18:50:05.524Z"
+    },
+    {
+      "id": "msg_mvcr49zc_9n0bl3",
+      "role": "assistant",
+      "content": "Script path ok — npm run hq:reply works.",
+      "createdAt": "2026-10-17T18:50:05.832Z"
+    },
+    {
+      "id": "msg_mvcr4jke_oeanpz",
+      "role": "user",
+      "content": "say hello",
+      "createdAt": "2026-10-17T18:50:18.254Z"
+    },
+    {
+      "id": "msg_mvcr4jll_nn1ng6",
+      "role": "assistant",
+      "content": "HQ got it — processing…",
+      "createdAt": "2026-10-17T18:50:18.297Z"
+    },
+    {
+      "id": "msg_mvcr5901_lznsb9",
+      "role": "assistant",
+      "content": "Hello RAWI - HQ here. Agent chat is unblocked; send anytime.",
+      "createdAt": "2026-10-17T18:50:51.217Z"
+    },
+    {
+      "id": "msg_mvcr5tde_0jnbk9",
+      "role": "user",
+      "content": "whats on the calendar for today",
+      "createdAt": "2026-10-17T18:51:17.618Z"
+    },
+    {
+      "id": "msg_mvcr5te8_q32bvy",
+      "role": "assistant",
+      "content": "HQ got it — processing…",
+      "createdAt": "2026-10-17T18:51:17.648Z"
+    },
+    {
+      "id": "msg_mvcr7xkj_g49s5m",
+      "role": "assistant",
+      "content": "Today Sat Oct 17 (Eastern):\n\n**Work block:** 12:00 - 17:00 (default Saturday schedule). Outside that is free/off.\n\n**Timed events:** none in calendar-events.json (overlay empty).\n\n**Priority queue (from vault State/now - not calendar moves):** shop boss URGENT (security-cam TV + remotes; cash-area privacy; price phones), then shop personal, someday backlog, creative skit.\n\nNo calendar items were moved.",
+      "createdAt": "2026-10-17T18:52:56.371Z"
+    },
+    {
+      "id": "msg_mvcrxmyj_x3mngj",
+      "role": "user",
+      "content": "Testing testing one two three testing reply with the contents of this voice message if it works",
+      "createdAt": "2026-10-17T19:12:55.675Z",
+      "audioRel": "hq-chat/audio/voice_mvcrxml9_ja411e.webm"
+    },
+    {
+      "id": "msg_mvcrxn0h_7zurmw",
+      "role": "assistant",
+      "content": "HQ got it — processing…",
+      "createdAt": "2026-10-17T19:12:55.745Z"
+    },
+    {
+      "id": "msg_mvcrye7u_fxma04",
+      "role": "user",
+      "content": "Second test, second test, reply with what I just said if you can understand.",
+      "createdAt": "2026-10-17T19:13:31.002Z",
+      "audioRel": "hq-chat/audio/voice_mvcrye4t_69vcou.webm"
+    },
+    {
+      "id": "msg_mvcryeac_n804sz",
+      "role": "assistant",
+      "content": "HQ got it — processing…",
+      "createdAt": "2026-10-17T19:13:31.092Z"
+    },
+    {
+      "id": "msg_mvcryocl_tyfodn",
+      "role": "assistant",
+      "content": "Got your voice note (audio saved). No transcript attached - reply in text (or paste what you said) and I will act on it. No calendar moves.",
+      "createdAt": "2026-10-17T19:13:44.133Z"
+    },
+    {
+      "id": "msg_mvcs0104_3ux0u9",
+      "role": "user",
+      "content": "to test for you. I would like you to reply in the chat, say, got your message, Rawi R-A-W-I-1-2-3. Alright, that's your test.",
+      "createdAt": "2026-10-17T19:14:47.188Z",
+      "audioRel": "hq-chat/audio/voice_mvcs00sc_5u7dcx.webm"
+    },
+    {
+      "id": "msg_mvcs012e_avt30l",
+      "role": "assistant",
+      "content": "HQ got it — processing…",
+      "createdAt": "2026-10-17T19:14:47.270Z"
+    },
+    {
+      "id": "msg_mvcs292d_0rdy3j",
+      "role": "assistant",
+      "content": "Got the voice note - still processing (no transcript yet). Brand/voice STT is on it; I will answer once text lands. No calendar moves.",
+      "createdAt": "2026-10-17T19:16:30.949Z"
+    },
+    {
+      "id": "msg_mw9ikupv_o0zuvs",
+      "role": "assistant",
+      "content": "HQ-1 brand + Agent voice shipped on this PC.\n\n- Brand: exact RAWI JPEGs in public/brand/ (icon + source); header lockup 3ab8oor / عبقور; favicon from icon crop; shell rethemed from JPEG-sampled blues/red/yellow/white/black — no AI mascot substitute.\n- Voice: Mic shows Cursor-like ✓ (accept → save audio → Web Speech transcript when available → POST to HQ) and ✗ (discard/restart). Never auto-sends on stop. Audio lands under hq-chat/audio/.\n\nRe: the three earlier voice webms without live transcript (voice_mvcrxml9_ja411e, voice_mvcrye4t_69vcou, voice_mvcs00sc_5u7dcx) — server STT is not wired yet. If any of those notes still matter, re-speak with Mic → ✓ (Chromium Web Speech) or paste the text here. No calendar moves.",
+      "createdAt": "2026-11-09T17:07:26.467Z"
+    },
+    {
+      "id": "msg_mw9ilsos_zcjaw2",
+      "role": "assistant",
+      "content": "HQ-1 brand + Agent voice shipped on this PC.\n\n- Brand: exact RAWI JPEGs in public/brand/ (icon + source); header lockup 3ab8oor / عبقور; favicon from icon crop; shell rethemed from JPEG-sampled blues/red/yellow/white/black — no AI mascot substitute.\n- Voice: Mic shows Cursor-like ✓ (accept → save audio → Web Speech transcript when available → POST to HQ) and ✗ (discard/restart). Never auto-sends on stop. Audio lands under hq-chat/audio/.\n\nRe: the three earlier voice webms without live transcript (voice_mvcrxml9_ja411e, voice_mvcrye4t_69vcou, voice_mvcs00sc_5u7dcx) — server STT is not wired yet. If any of those notes still matter, re-speak with Mic → ✓ (Chromium Web Speech) or paste the text here. No calendar moves.",
+      "createdAt": "2026-11-09T17:08:10.492Z"
+    },
+    {
+      "id": "msg_mw9nggfu_fpnwam",
+      "role": "user",
+      "content": "whats on my td list for today",
+      "createdAt": "2026-11-09T19:23:59.418Z"
+    },
+    {
+      "id": "msg_mw9nggg4_toeed7",
+      "role": "assistant",
+      "content": "HQ got it — processing…",
+      "createdAt": "2026-11-09T19:23:59.428Z"
+    },
+    {
+      "id": "msg_mw9nid47_wxek7g",
+      "role": "assistant",
+      "content": "Today (Mon Nov 9) from State/now priorities:\n\n1. Shop boss — URGENT: security-cam TV + remotes; cash-area TV privacy; price phones\n2. Shop personal — sandpaper, Yamaha guitar prep/price/post, gold toolset, extreme machine status\n3. Someday backlog — AI notes/voice/draw org-assistant + VST ideas\n4. Creative — IRL Instagram skit idea\n5. Keep rawi-pc worker available after reboot\n6. HQ-only vault writes + offline-safe HQ in effect\n\nNo calendar moves.",
+      "createdAt": "2026-11-09T19:25:28.423Z"
+    }
+  ]
+}
